@@ -14,17 +14,27 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Publish
-        run: dotnet publish SaferKiosk/SaferKiosk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
-      - name: Package
+      - name: Build kiosk client
+        run: dotnet publish SaferKiosk/SaferKiosk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/client
+      - name: Build LAN database server
+        run: dotnet publish SaferKiosk.Server/SaferKiosk.Server.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/server
+      - name: Package client and server
         shell: pwsh
-        run: Compress-Archive -Path publish/* -DestinationPath SaferKiosk-win-x64.zip
+        run: |
+          Compress-Archive -Path publish/client/* -DestinationPath SaferKiosk-win-x64.zip
+          Compress-Archive -Path publish/server/* -DestinationPath SaferKiosk-LAN-Server-win-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: SaferKiosk-win-x64
           path: SaferKiosk-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaferKiosk-LAN-Server-win-x64
+          path: SaferKiosk-LAN-Server-win-x64.zip
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: SaferKiosk-win-x64.zip
+          files: |
+            SaferKiosk-win-x64.zip
+            SaferKiosk-LAN-Server-win-x64.zip
