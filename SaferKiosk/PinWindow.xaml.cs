@@ -1,0 +1,1 @@
+using System.Windows; namespace SaferKiosk; public partial class PinWindow:Window{private readonly string _pin;public PinWindow(string pin){InitializeComponent();_pin=pin;}void Ok_Click(object sender,RoutedEventArgs e){if(PinBox.Password==_pin)DialogResult=true;else MessageBox.Show("קוד שגוי.");}}
