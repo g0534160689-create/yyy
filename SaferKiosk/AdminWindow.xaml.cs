@@ -6,7 +6,7 @@ namespace SaferKiosk;
 
 public partial class AdminWindow : Window
 {
-    private const string RunKeyPath = @"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    private const string RunKeyPath = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     private const string RunValueName = "SaferKiosk";
 
     public Settings Result { get; private set; }
@@ -97,6 +97,6 @@ public partial class AdminWindow : Window
         if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
             throw new InvalidOperationException("לא ניתן לזהות את קובץ ההפעלה של הקיוסק.");
 
-        key.SetValue(RunValueName, $"\\\"{executable}\\\"");
+        key.SetValue(RunValueName, string.Concat("\"", executable, "\""));
     }
 }
