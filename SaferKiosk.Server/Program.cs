@@ -13,12 +13,11 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 var app = builder.Build();
 app.UseCors();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "SaferKiosk.Server" }));
-
 app.MapGet("/api/users", (UserDatabase db) => Results.Ok(db.GetUsers()));
 
 app.MapPost("/api/users", (CreateUserRequest request, UserDatabase db) =>
 {
-    try { return Results.Created($"/api/users", new { id = db.CreateUser(request) }); }
+    try { return (IResult)Results.Created("/api/users", new { id = db.CreateUser(request) }); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
     catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19)
     { return Results.Conflict(new { error = "שם המשתמש כבר קיים." }); }
@@ -26,18 +25,18 @@ app.MapPost("/api/users", (CreateUserRequest request, UserDatabase db) =>
 
 app.MapPut("/api/users/{id:long}", (long id, UpdateUserRequest request, UserDatabase db) =>
 {
-    try { return db.UpdateUser(id, request) ? Results.NoContent() : Results.NotFound(); }
+    try { return (IResult)(db.UpdateUser(id, request) ? Results.NoContent() : Results.NotFound()); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 
 app.MapPut("/api/users/{id:long}/password", (long id, PasswordChangeRequest request, UserDatabase db) =>
 {
-    try { return db.SetPassword(id, request.Password) ? Results.NoContent() : Results.NotFound(); }
+    try { return (IResult)(db.SetPassword(id, request.Password) ? Results.NoContent() : Results.NotFound()); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 
 app.MapDelete("/api/users/{id:long}", (long id, UserDatabase db) =>
-    db.DeleteUser(id) ? Results.NoContent() : Results.NotFound());
+    (IResult)(db.DeleteUser(id) ? Results.NoContent() : Results.NotFound()));
 
 app.MapPost("/api/login", (LoginRequest request, UserDatabase db) =>
     db.VerifyLogin(request.UserName, request.Password)
