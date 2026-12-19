@@ -172,6 +172,13 @@ public sealed class UserDatabase
             throw new ArgumentException("Password must contain at least 10 characters.");
     }
 
+    private static void Validate(string userName, string displayName, string role)
+    {
+        if (string.IsNullOrWhiteSpace(userName) || userName.Length > 80)
+            throw new ArgumentException("User name is required and must be at most 80 characters.");
+        Validate(displayName, role);
+    }
+
     private static void Validate(string displayName, string role)
     {
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 100)
