@@ -66,20 +66,13 @@ public partial class MainWindow : Window
     {
         AppsList.Items.Clear();
         var available = _settings.Apps.Where(a => File.Exists(a.Path)).ToList();
-        EmptyText.Visibility = available.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        EmptyPanel.Visibility = available.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var app in available)
         {
             var button = new Button
             {
                 Content = app.Name,
-                Width = 210,
-                Height = 100,
-                Margin = new Thickness(8),
-                FontSize = 18,
-                FontWeight = FontWeights.SemiBold,
-                Background = new SolidColorBrush(Color.FromRgb(35, 49, 67)),
-                Foreground = Brushes.White,
-                BorderThickness = new Thickness(1),
+                Style = (Style)FindResource("TileStyle"),
                 Tag = app
             };
             button.Click += (_, _) =>
