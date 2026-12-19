@@ -1,5 +1,4 @@
 using Microsoft.Win32;
-using System.Diagnostics;
 using System.IO;
 using System.Windows;
 
@@ -17,7 +16,8 @@ public partial class AdminWindow : Window
         InitializeComponent();
         Result = System.Text.Json.JsonSerializer.Deserialize<Settings>(
             System.Text.Json.JsonSerializer.Serialize(settings))!;
-        PinBox.Password = Result.AdminPin;
+        // The administrator PIN is never displayed back in the UI.
+        PinBox.Password = string.Empty;
         StartupBox.IsChecked = Result.StartWithWindows;
         Refresh();
     }
@@ -52,16 +52,24 @@ public partial class AdminWindow : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (PinBox.Password.Length < 4)
+        if (!string.IsNullOrEmpty(PinBox.Password))
         {
-            MessageBox.Show("קוד הניהול חייב להכיל לפחות 4 תווים.");
+            if (PinBox.Password.Length < 6)
+            {
+                MessageBox.Show("קוד הניהול חייב להכיל לפחות 6 תווים.");
+                return;
+            }
+            Result.SetAdminPin(PinBox.Password);
+        }
+        else if (!Result.HasAdminPin)
+        {
+            MessageBox.Show("בהפעלה הראשונה יש להגדיר קוד מנהל בן 6 תווים לפחות.");
             return;
         }
 
         try
         {
             ApplyStartupSetting(StartupBox.IsChecked == true);
-            Result.AdminPin = PinBox.Password;
             Result.StartWithWindows = StartupBox.IsChecked == true;
             // Windows automatic sign-in is intentionally not configured here.
             Result.AutoLoginAfterRestart = false;
