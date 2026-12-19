@@ -25,10 +25,12 @@ Name: "desktopicon"; Description: "יצירת קיצור דרך בשולחן ה�
 
 [Files]
 Source: "..\publish\client\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "Check-KioskSupport.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\SaferKiosk"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\SaferKiosk"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\SaferKiosk - בדיקת תאימות Windows"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Check-KioskSupport.ps1"""
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "הפעלת SaferKiosk"; Flags: postinstall nowait skipifsilent
