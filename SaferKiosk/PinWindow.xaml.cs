@@ -1,1 +1,26 @@
-using System.Windows; namespace SaferKiosk; public partial class PinWindow:Window{private readonly string _pin;public PinWindow(string pin){InitializeComponent();_pin=pin;}void Ok_Click(object sender,RoutedEventArgs e){if(PinBox.Password==_pin)DialogResult=true;else MessageBox.Show("קוד שגוי.");}}
+using System.Windows;
+
+namespace SaferKiosk;
+
+public partial class PinWindow : Window
+{
+    private readonly Settings _settings;
+
+    public PinWindow(Settings settings)
+    {
+        InitializeComponent();
+        _settings = settings;
+    }
+
+    private void Ok_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings.VerifyAdminPin(PinBox.Password))
+        {
+            DialogResult = true;
+            return;
+        }
+
+        PinBox.Clear();
+        MessageBox.Show("קוד שגוי.", "SaferKiosk", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+}
