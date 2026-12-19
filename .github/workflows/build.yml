@@ -18,11 +18,24 @@ jobs:
         run: dotnet publish SaferKiosk/SaferKiosk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/client
       - name: Build LAN database server
         run: dotnet publish SaferKiosk.Server/SaferKiosk.Server.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/server
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force publish/installer | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/SaferKiosk.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
       - name: Package client and server
         shell: pwsh
         run: |
           Compress-Archive -Path publish/client/* -DestinationPath SaferKiosk-win-x64.zip
           Compress-Archive -Path publish/server/* -DestinationPath SaferKiosk-LAN-Server-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaferKiosk-Windows-Installer
+          path: publish/installer/SaferKiosk-Setup-win-x64.exe
       - uses: actions/upload-artifact@v4
         with:
           name: SaferKiosk-win-x64
@@ -36,5 +49,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            publish/installer/SaferKiosk-Setup-win-x64.exe
             SaferKiosk-win-x64.zip
             SaferKiosk-LAN-Server-win-x64.zip
